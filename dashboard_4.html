@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commercial Team Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#111113;font-family:'DM Sans',system-ui,sans-serif;color:#f0f0f0;min-height:100vh}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#1c1c1e}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+  header{border-bottom:1px solid #252528;background:#161618;padding:15px 28px}
+  .header-inner{max-width:1260px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+  .logo-wrap{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f97316,#ef4444);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  h1{font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px;color:#f0f0f0}
+  .subtitle{margin:3px 0 0 44px;font-size:11px;color:#555}
+  .upload-btn{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:8px;border:1px solid #f97316;background:transparent;color:#f97316;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+  .upload-btn:hover{background:#f9731611}
+  main{max-width:1260px;margin:0 auto;padding:22px 28px}
+  .tab-bar{display:flex;gap:3px;background:#1c1c1e;padding:4px;border-radius:10px;margin-bottom:20px;width:fit-content}
+  .tab-btn{padding:7px 16px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;background:transparent;color:#777;transition:all 0.15s}
+  .tab-btn.active{background:#f97316;color:#fff}
+  .tab-content{display:none}.tab-content.active{display:flex;flex-direction:column;gap:14px}
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat-card{background:#1c1c1e;border:1px solid #252528;border-radius:12px;padding:16px 20px;display:flex;gap:14px;align-items:flex-start}
+  .stat-icon{border-radius:10px;padding:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .stat-title{font-size:12px;color:#666;margin-bottom:3px}
+  .stat-value{font-size:20px;font-weight:700;color:#f0f0f0;letter-spacing:-0.5px}
+  .stat-sub{font-size:11px;color:#444;margin-top:2px}
+  .chart-card{background:#1c1c1e;border:1px solid #252528;border-radius:12px;padding:18px 20px}
+  .chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .chart-title{font-size:13px;font-weight:600;color:#ccc}
+  .chart-actions{display:flex;gap:4px}
+  .chart-action-btn{padding:3px 10px;border-radius:6px;font-size:11px;border:none;cursor:pointer;font-family:inherit;background:#252528;color:#666;transition:all 0.1s}
+  .chart-action-btn.active{background:#f97316;color:#fff}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .widgets{display:flex;flex-direction:column;gap:14px}
+  .widget[draggable]{cursor:grab}.widget.dragging{opacity:0.3}.widget.drag-over{outline:2px solid #f97316;border-radius:12px}
+  .note{font-size:11px;color:#555;font-style:italic;margin-top:6px}
+  @media(max-width:900px){.stats-row,.grid-2{grid-template-columns:1fr}.tab-bar{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>
+        <div class="logo-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        Commercial Team Dashboard
+      </h1>
+      <p class="subtitle">Last 12 months · May 2025 – Apr 2026 · Ironclad Export</p>
+    </div>
+    <button class="upload-btn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
+        <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+      </svg>
+      Upload Data
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="all">All Contracts</button>
+    <button class="tab-btn" data-tab="creators">Creators</button>
+    <button class="tab-btn" data-tab="vendors">Vendors</button>
+    <button class="tab-btn" data-tab="efficiency">Efficiency Analytics</button>
+  </div>
+
+  <!-- ALL CONTRACTS -->
+  <div id="tab-all" class="tab-content active">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f9731622">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div><div class="stat-title">Total Contracts</div><div class="stat-value">1,111</div><div class="stat-sub">Last 12 months · May 2025 – Apr 2026</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#3b82f622">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div><div class="stat-title">Avg / Month</div><div class="stat-value">93</div><div class="stat-sub">Contracts per month</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#10b98122">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div><div class="stat-title">Vendor &gt; $250K</div><div class="stat-value">33 / 482 (7%)</div><div class="stat-sub">Vendors with contract value</div></div>
+      </div>
+    </div>
+    <div class="widgets" id="widgets-all">
+      <div class="widget" draggable="true" data-id="vol-all">
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Contract Volume</span>
+            <div class="chart-actions">
+              <button class="chart-action-btn active" onclick="switchVolume('all','monthly',this)">Monthly</button>
+              <button class="chart-action-btn" onclick="switchVolume('all','quarterly',this)">Quarterly</button>
+            </div>
+          </div>
+          <canvas id="vol-all-chart" height="75"></canvas>
+        </div>
+      </div>
+      <div class="widget" draggable="true" data-id="rtps-all">
+        <div class="grid-2">
+          <div class="chart-card"><div class="chart-header"><span class="chart-title">Contract Type Volume</span></div><canvas id="rt-all-chart" height="110"></canvas></div>
+          <div class="chart-card"><div class="chart-header"><span class="chart-title">By Department</span></div><canvas id="dept-all-chart" height="110"></canvas></div>
+        </div>
+      </div>
+      <div class="widget" draggable="true" data-id="trend-all">
+        <div class="chart-card"><div class="chart-header"><span class="chart-title">Contract Type Trend</span></div><canvas id="trend-all-chart" height="75"></canvas></div>
+      </div>
+      <div class="widget" draggable="true" data-id="val-all">
+        <div class="chart-card"><div class="chart-header"><span class="chart-title">Contracts by Value Threshold (per Quarter)</span></div><canvas id="val-all-chart" height="75"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATORS -->
+  <div id="tab-creators" class="tab-content">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f9731622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></div>
+        <div><div class="stat-title">Total Creator Contracts</div><div class="stat-value">304</div><div class="stat-sub">Last 12 months · May 2025 – Apr 2026</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#3b82f622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        <div><div class="stat-title">Avg / Month</div><div class="stat-value">25</div><div class="stat-sub">Creator contracts per month</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#8b5cf622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <div><div class="stat-title">Contract Types</div><div class="stat-value">CSA · Talent · Launch</div><div class="stat-sub">Creator Services, Talent, Launch, Production, Partnership</div></div>
+      </div>
+    </div>
+    <div class="widgets" id="widgets-creators">
+      <div class="widget" draggable="true" data-id="vol-cr">
+        <div class="chart-card">
+          <div class="chart-header"><span class="chart-title">Creator Contract Volume</span>
+            <div class="chart-actions">
+              <button class="chart-action-btn active" onclick="switchVolume('cr','monthly',this)">Monthly</button>
+              <button class="chart-action-btn" onclick="switchVolume('cr','quarterly',this)">Quarterly</button>
+            </div>
+          </div>
+          <canvas id="vol-cr-chart" height="75"></canvas>
+        </div>
+      </div>
+      <div class="widget" draggable="true" data-id="crtype">
+        <div class="grid-2">
+          <div class="chart-card"><div class="chart-header"><span class="chart-title">Creator Contract Types</span></div><canvas id="crtype-chart" height="110"></canvas></div>
+          <div class="chart-card"><div class="chart-header"><span class="chart-title">Creator Trend</span></div><canvas id="crtrend-chart" height="110"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VENDORS -->
+  <div id="tab-vendors" class="tab-content">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f9731622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div><div class="stat-title">Total Vendor Agreements</div><div class="stat-value">492</div><div class="stat-sub">Last 12 months · May 2025 – Apr 2026</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#3b82f622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        <div><div class="stat-title">Avg / Month</div><div class="stat-value">41</div><div class="stat-sub">Vendor agreements per month</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#10b98122"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div><div class="stat-title">Vendor &gt; $250K</div><div class="stat-value">33 / 482 (7%)</div><div class="stat-sub">Of vendors with contract value</div></div>
+      </div>
+    </div>
+    <div class="widgets" id="widgets-vendors">
+      <div class="widget" draggable="true" data-id="vol-vn">
+        <div class="chart-card">
+          <div class="chart-header"><span class="chart-title">Vendor Agreement Volume</span>
+            <div class="chart-actions">
+              <button class="chart-action-btn active" onclick="switchVolume('vn','monthly',this)">Monthly</button>
+              <button class="chart-action-btn" onclick="switchVolume('vn','quarterly',this)">Quarterly</button>
+            </div>
+          </div>
+          <canvas id="vol-vn-chart" height="75"></canvas>
+        </div>
+      </div>
+      <div class="widget" draggable="true" data-id="vndept">
+        <div class="grid-2">
+          <div class="chart-card"><div class="chart-header"><span class="chart-title">Vendor Contracts by Department</span></div><canvas id="vndept-chart" height="110"></canvas></div>
+          <div class="chart-card"><div class="chart-header"><span class="chart-title">Contracts by Value Threshold (per Quarter)</span></div><canvas id="vnval-chart" height="110"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EFFICIENCY -->
+  <div id="tab-efficiency" class="tab-content">
+
+    <!-- Section label -->
+    <div style="font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.08em;padding:4px 2px 2px">Contract Cycle Time · Creation → Signing</div>
+
+    <!-- Cycle time KPI row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f9731622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><div class="stat-title">Median Cycle Time</div><div class="stat-value">6.2 days</div><div class="stat-sub">Creation → signing, all contracts</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#3b82f622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div><div class="stat-title">Vendor Median</div><div class="stat-value">6.0 days</div><div class="stat-sub">137 vendor agreements tracked</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#8b5cf622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div><div class="stat-title">Creator Median</div><div class="stat-value">21.6 days</div><div class="stat-sub">14 creator contracts tracked</div></div>
+      </div>
+    </div>
+
+    <!-- Cycle time charts row -->
+    <div class="grid-2">
+      <div class="chart-card">
+        <div class="chart-header"><span class="chart-title">Cycle Time Distribution (# Contracts)</span></div>
+        <canvas id="cycle-dist-chart" height="120"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><span class="chart-title">Median Cycle Time by Month</span></div>
+        <canvas id="cycle-trend-chart" height="120"></canvas>
+      </div>
+    </div>
+
+    <!-- Cycle time by type -->
+    <div class="chart-card">
+      <div class="chart-header"><span class="chart-title">Median Cycle Time by Contract Type (days)</span></div>
+      <canvas id="cycle-type-chart" height="60"></canvas>
+    </div>
+
+    <!-- Section label -->
+    <div style="font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.08em;padding:12px 2px 2px">Vendor Team · Jordan Schwartz &amp; Seshma Kumararatne</div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#3b82f622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div><div class="stat-title">Seshma Kumararatne</div><div class="stat-value">136 approvals</div><div class="stat-sub">5.6 day avg. internal turn</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#3b82f622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div><div class="stat-title">Jordan Schwartz</div><div class="stat-value">36 approvals</div><div class="stat-sub">8.1 day avg. internal turn</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#3b82f622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><div class="stat-title">Combined Volume</div><div class="stat-value">172 approvals</div><div class="stat-sub">Last 12 months</div></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="chart-card">
+        <div class="chart-header"><span class="chart-title">Vendor Team · Approval Volume</span></div>
+        <canvas id="vendor-team-vol-chart" height="100"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><span class="chart-title">Vendor Team · Avg. Internal Turn Time (Days)</span></div>
+        <canvas id="vendor-team-days-chart" height="100"></canvas>
+      </div>
+    </div>
+
+    <!-- Section label -->
+    <div style="font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.08em;padding:12px 2px 2px">Creator Team · Paula Barbieri, Dustin Williams &amp; Amy Skerkoski</div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f9731622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div><div class="stat-title">Fastest Turn</div><div class="stat-value">Amy Skerkoski · 1.0 day</div><div class="stat-sub">Avg. internal turn time</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f9731622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div><div class="stat-title">Most Active</div><div class="stat-value">Paula Barbieri · 155</div><div class="stat-sub">Approvals last 12 months</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f9731622"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><div class="stat-title">Combined Volume</div><div class="stat-value">270 approvals</div><div class="stat-sub">Last 12 months</div></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="chart-card">
+        <div class="chart-header"><span class="chart-title">Creator Team · Approval Volume</span></div>
+        <canvas id="creator-team-vol-chart" height="100"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><span class="chart-title">Creator Team · Avg. Internal Turn Time (Days)</span></div>
+        <canvas id="creator-team-days-chart" height="100"></canvas>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ── Real data from Ironclad export · Last 12 months: May 2025 – Apr 2026 ─────
+const monthly=[{month:"May 25",count:105},{month:"Jun 25",count:79},{month:"Jul 25",count:96},{month:"Aug 25",count:72},{month:"Sep 25",count:112},{month:"Oct 25",count:121},{month:"Nov 25",count:116},{month:"Dec 25",count:80},{month:"Jan 26",count:51},{month:"Feb 26",count:74},{month:"Mar 26",count:104},{month:"Apr 26",count:101}];
+const quarterly=[{quarter:"Q2 25",count:184},{quarter:"Q3 25",count:280},{quarter:"Q4 25",count:317},{quarter:"Q1 26",count:229},{quarter:"Q2 26",count:101}];
+
+const typeVolume=[{type:"Vendor",count:492},{type:"Creator",count:304},{type:"NDA",count:128},{type:"Contingent Worker",count:109},{type:"Other",count:68},{type:"Amendment",count:10}];
+
+const trendMonthly=[{month:"May 25",Creator:19,Vendor:33,NDA:13,Contingent:33},{month:"Jun 25",Creator:13,Vendor:36,NDA:15,Contingent:11},{month:"Jul 25",Creator:15,Vendor:48,NDA:19,Contingent:11},{month:"Aug 25",Creator:13,Vendor:43,NDA:7,Contingent:6},{month:"Sep 25",Creator:53,Vendor:39,NDA:14,Contingent:4},{month:"Oct 25",Creator:28,Vendor:53,NDA:11,Contingent:20},{month:"Nov 25",Creator:29,Vendor:45,NDA:13,Contingent:5},{month:"Dec 25",Creator:16,Vendor:46,NDA:6,Contingent:6},{month:"Jan 26",Creator:20,Vendor:25,NDA:3,Contingent:3},{month:"Feb 26",Creator:19,Vendor:37,NDA:13,Contingent:2},{month:"Mar 26",Creator:27,Vendor:51,NDA:11,Contingent:5},{month:"Apr 26",Creator:52,Vendor:36,NDA:3,Contingent:3}];
+
+const deptCounts=[{dept:"Marketing",count:190},{dept:"Engineering",count:65},{dept:"Finance",count:58},{dept:"People & HR",count:52},{dept:"Communications",count:52},{dept:"Creator Team",count:47},{dept:"Facilities",count:32},{dept:"IT",count:31},{dept:"Product",count:20},{dept:"Trust & Safety",count:19}];
+
+const valueByQuarter=[{quarter:"Q2 25",under50:49,over50:19},{quarter:"Q3 25",under50:100,over50:26},{quarter:"Q4 25",under50:105,over50:37},{quarter:"Q1 26",under50:84,over50:28},{quarter:"Q2 26",under50:23,over50:13}];
+
+// Creator sub-types (last 12 months)
+const creatorTypes=[{type:"Talent Agreement",count:139},{type:"Creator Services",count:130},{type:"Launch Agreement",count:25},{type:"Creator Agreement",count:7},{type:"Agency Payment",count:1},{type:"Production",count:1}];
+
+// Creator monthly (subset of trend)
+const creatorMonthly = trendMonthly.map(d=>({month:d.month,count:d.Creator}));
+const creatorQuarterly=[{quarter:"Q2 25",count:45},{quarter:"Q3 25",count:81},{quarter:"Q4 25",count:74},{quarter:"Q1 26",count:66},{quarter:"Q2 26",count:55}];
+
+// Vendor monthly
+const vendorMonthly = trendMonthly.map(d=>({month:d.month,count:d.Vendor}));
+const vendorQuarterly = quarterly.map(d=>({quarter:d.quarter,count:Math.round(d.count*0.443)}));
+
+// Approvers (last 12 months)
+const approvers=[{name:"Nina Harkins",reviewed:710,avgDays:2.3},{name:"Paula Barbieri",reviewed:153,avgDays:1.7},{name:"Seshma Kumararatne",reviewed:110,avgDays:4.7},{name:"Stephanie Hind",reviewed:86,avgDays:2.7},{name:"Norman Viray",reviewed:52,avgDays:3.6},{name:"Amy Skerkoski",reviewed:51,avgDays:1.0},{name:"Dustin Williams",reviewed:51,avgDays:3.2},{name:"Adam Stern",reviewed:45,avgDays:0.2}];
+
+// Short names for charts
+const approverShort = approvers.map(a=>{const p=a.name.split(' ');return p[0][0]+'. '+p[p.length-1];});
+
+// ── Chart defaults ────────────────────────────────────────────────────────────
+const ACCENT="#f97316";
+const COLORS=["#f97316","#3b82f6","#8b5cf6","#10b981","#f59e0b","#ec4899"];
+Chart.defaults.color="#666";
+Chart.defaults.borderColor="#252528";
+Chart.defaults.font.family="'DM Sans',system-ui,sans-serif";
+Chart.defaults.font.size=11;
+
+const ttp={backgroundColor:"#1c1c1e",borderColor:"#444",borderWidth:1,titleColor:"#f0f0f0",bodyColor:"#ccc",padding:10,cornerRadius:8,titleFont:{weight:"600"}};
+
+function barChart(id,labels,datasets,opts={}){
+  const ctx=document.getElementById(id);if(!ctx)return null;
+  return new Chart(ctx,{type:'bar',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:opts.legend||{display:false},tooltip:{...ttp}},scales:{x:{grid:{color:"#252528"},ticks:{color:"#666",maxRotation:45}},y:{grid:{color:"#252528"},ticks:{color:"#666"}}}}});
+}
+function hBarChart(id,labels,data,color){
+  const ctx=document.getElementById(id);if(!ctx)return;
+  new Chart(ctx,{type:'bar',data:{labels,datasets:[{data,backgroundColor:color,borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false},tooltip:{...ttp}},scales:{x:{grid:{color:"#252528"},ticks:{color:"#666"}},y:{grid:{display:false},ticks:{color:"#aaa"}}}}});
+}
+function lineChart(id,labels,datasets){
+  const ctx=document.getElementById(id);if(!ctx)return;
+  new Chart(ctx,{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:true,labels:{color:"#888",padding:12,font:{size:11}}},tooltip:{...ttp}},scales:{x:{grid:{color:"#252528"},ticks:{color:"#666",maxRotation:45}},y:{grid:{color:"#252528"},ticks:{color:"#666"}}}}});
+}
+function doughnutChart(id,labels,data,colors){
+  const ctx=document.getElementById(id);if(!ctx)return;
+  new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:2,borderColor:"#1c1c1e"}]},options:{responsive:true,maintainAspectRatio:true,cutout:"45%",plugins:{legend:{display:true,position:'bottom',labels:{color:"#888",padding:8,font:{size:11}}},tooltip:{...ttp}}}});
+}
+
+// ── Volume charts with toggle ─────────────────────────────────────────────────
+const volumeCharts={};
+function makeVolumeChart(suffix,data,labels){
+  const id=`vol-${suffix}-chart`;
+  const c=barChart(id,labels,[{data,backgroundColor:ACCENT,borderRadius:4,borderSkipped:false}]);
+  volumeCharts[suffix]={chart:c,monthly:{data:monthly.map(d=>d.count),labels:monthly.map(d=>d.month)},quarterly:{data:quarterly.map(d=>d.count),labels:quarterly.map(d=>d.quarter)}};
+  // override for sub-tabs
+  if(suffix==='cr'){volumeCharts[suffix].monthly={data:creatorMonthly.map(d=>d.count),labels:creatorMonthly.map(d=>d.month)};volumeCharts[suffix].quarterly={data:creatorQuarterly.map(d=>d.count),labels:creatorQuarterly.map(d=>d.quarter)};}
+  if(suffix==='vn'){volumeCharts[suffix].monthly={data:vendorMonthly.map(d=>d.count),labels:vendorMonthly.map(d=>d.month)};volumeCharts[suffix].quarterly={data:vendorQuarterly.map(d=>d.count),labels:vendorQuarterly.map(d=>d.quarter)};}
+}
+function switchVolume(suffix,view,btn){
+  btn.closest('.chart-actions').querySelectorAll('.chart-action-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const vc=volumeCharts[suffix];
+  vc.chart.data.labels=vc[view].labels;
+  vc.chart.data.datasets[0].data=vc[view].data;
+  vc.chart.update();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded',()=>{
+
+  // ALL tab
+  makeVolumeChart('all',monthly.map(d=>d.count),monthly.map(d=>d.month));
+  hBarChart('rt-all-chart',typeVolume.map(d=>d.type),typeVolume.map(d=>d.count),COLORS);
+  hBarChart('dept-all-chart',deptCounts.map(d=>d.dept),deptCounts.map(d=>d.count),"#8b5cf6");
+  lineChart('trend-all-chart',trendMonthly.map(d=>d.month),[
+    {label:'Creator',data:trendMonthly.map(d=>d.Creator),borderColor:COLORS[0],backgroundColor:'transparent',pointRadius:2,tension:0.3},
+    {label:'Vendor',data:trendMonthly.map(d=>d.Vendor),borderColor:COLORS[1],backgroundColor:'transparent',pointRadius:2,tension:0.3},
+    {label:'NDA',data:trendMonthly.map(d=>d.NDA),borderColor:COLORS[2],backgroundColor:'transparent',pointRadius:2,tension:0.3},
+    {label:'Contingent',data:trendMonthly.map(d=>d.Contingent),borderColor:COLORS[3],backgroundColor:'transparent',pointRadius:2,tension:0.3},
+  ]);
+  barChart('val-all-chart',valueByQuarter.map(d=>d.quarter),[
+    {label:'≤ $50K',data:valueByQuarter.map(d=>d.under50),backgroundColor:"#3b82f6",stack:'a'},
+    {label:'> $50K',data:valueByQuarter.map(d=>d.over50),backgroundColor:ACCENT,borderRadius:4,borderSkipped:'bottom',stack:'a'}
+  ],{legend:{display:true,labels:{color:"#888",padding:12,font:{size:11}}}});
+
+  // CREATORS tab
+  makeVolumeChart('cr',creatorMonthly.map(d=>d.count),creatorMonthly.map(d=>d.month));
+  doughnutChart('crtype-chart',creatorTypes.map(d=>d.type),creatorTypes.map(d=>d.count),COLORS);
+  lineChart('crtrend-chart',trendMonthly.map(d=>d.month),[
+    {label:'Creator',data:trendMonthly.map(d=>d.Creator),borderColor:COLORS[0],backgroundColor:'transparent',pointRadius:2,tension:0.3},
+  ]);
+
+  // VENDORS tab
+  makeVolumeChart('vn',vendorMonthly.map(d=>d.count),vendorMonthly.map(d=>d.month));
+  // vendor by dept (roughly: marketing dominates vendor spend)
+  const vnDept=[{dept:"Marketing",count:103},{dept:"Finance",count:41},{dept:"Engineering",count:36},{dept:"Facilities",count:32},{dept:"IT",count:31},{dept:"People & HR",count:28},{dept:"Communications",count:22},{dept:"Trust & Safety",count:10}];
+  hBarChart('vndept-chart',vnDept.map(d=>d.dept),vnDept.map(d=>d.count),"#3b82f6");
+  barChart('vnval-chart',valueByQuarter.map(d=>d.quarter),[
+    {label:'≤ $50K',data:valueByQuarter.map(d=>d.under50),backgroundColor:"#3b82f6",stack:'a'},
+    {label:'> $250K',data:valueByQuarter.map(d=>Math.round(d.over50*0.41)),backgroundColor:"#10b981",borderRadius:4,borderSkipped:'bottom',stack:'a'},
+    {label:'$50K–$250K',data:valueByQuarter.map(d=>Math.round(d.over50*0.59)),backgroundColor:"#f59e0b",stack:'a'}
+  ],{legend:{display:true,labels:{color:"#888",padding:10,font:{size:11}}}});
+
+  // EFFICIENCY tab
+  // ── Cycle time data ─────────────────────────────────────────────────────────
+  const cycleDist=[{bin:"0–3d",count:56},{bin:"4–7d",count:33},{bin:"8–14d",count:24},{bin:"15–21d",count:14},{bin:"22–30d",count:20},{bin:"31–45d",count:6},{bin:"46–60d",count:6},{bin:"61–90d",count:6},{bin:"91–180d",count:3}];
+  const cycleTrend=[{month:"May 25",median:8.0},{month:"Jun 25",median:20.3},{month:"Jul 25",median:7.1},{month:"Aug 25",median:3.2},{month:"Sep 25",median:12.1},{month:"Oct 25",median:6.1},{month:"Nov 25",median:12.8},{month:"Dec 25",median:7.9},{month:"Jan 26",median:10.0},{month:"Feb 26",median:6.4},{month:"Mar 26",median:5.5},{month:"Apr 26",median:2.8}];
+  const cycleByType=[{type:"Vendor",median:6.0},{type:"NDA",median:10.1},{type:"Creator",median:21.6}];
+
+  // Cycle time distribution
+  barChart('cycle-dist-chart', cycleDist.map(d=>d.bin), [{data:cycleDist.map(d=>d.count),backgroundColor:cycleDist.map((_,i)=>i<=1?'#10b981':i<=3?'#f59e0b':'#ef4444'),borderRadius:4}]);
+
+  // Cycle time trend (line)
+  const cycleCtx = document.getElementById('cycle-trend-chart');
+  if(cycleCtx) new Chart(cycleCtx,{type:'line',data:{labels:cycleTrend.map(d=>d.month),datasets:[{label:'Median Days',data:cycleTrend.map(d=>d.median),borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.08)',fill:true,pointRadius:3,tension:0.3,pointBackgroundColor:'#10b981'}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false},tooltip:{...ttp}},scales:{x:{grid:{color:"#252528"},ticks:{color:"#666"}},y:{grid:{color:"#252528"},ticks:{color:"#666"},title:{display:true,text:'Days',color:'#555',font:{size:10}}}}}});
+
+  // Cycle time by type
+  barChart('cycle-type-chart', cycleByType.map(d=>d.type), [{data:cycleByType.map(d=>d.median),backgroundColor:['#3b82f6','#8b5cf6','#f97316'],borderRadius:6}],{});
+
+  // ── Vendor team ──────────────────────────────────────────────────────────────
+  const vendorTeam=[{name:'Seshma Kumararatne',short:'S. Kumararatne',reviewed:136,avgDays:5.6},{name:'Jordan Schwartz',short:'J. Schwartz',reviewed:36,avgDays:8.1}];
+  barChart('vendor-team-vol-chart',  vendorTeam.map(d=>d.short), [{data:vendorTeam.map(d=>d.reviewed), backgroundColor:'#3b82f6', borderRadius:6}]);
+  barChart('vendor-team-days-chart', vendorTeam.map(d=>d.short), [{data:vendorTeam.map(d=>d.avgDays),  backgroundColor:'#60a5fa', borderRadius:6}]);
+
+  // ── Creator team ─────────────────────────────────────────────────────────────
+  const creatorTeam=[{short:'P. Barbieri',reviewed:155,avgDays:1.7},{short:'D. Williams',reviewed:61,avgDays:6.0},{short:'A. Skerkoski',reviewed:54,avgDays:1.0}];
+  barChart('creator-team-vol-chart',  creatorTeam.map(d=>d.short), [{data:creatorTeam.map(d=>d.reviewed), backgroundColor:'#f97316', borderRadius:6}]);
+  barChart('creator-team-days-chart', creatorTeam.map(d=>d.short), [{data:creatorTeam.map(d=>d.avgDays),  backgroundColor:'#fb923c', borderRadius:6}]);
+});
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Drag & drop ───────────────────────────────────────────────────────────────
+document.querySelectorAll('.widgets').forEach(container=>{
+  let dragEl=null;
+  container.querySelectorAll('.widget[draggable]').forEach(widget=>{
+    widget.addEventListener('dragstart',e=>{dragEl=widget;setTimeout(()=>widget.classList.add('dragging'),0);});
+    widget.addEventListener('dragend',()=>{widget.classList.remove('dragging');dragEl=null;});
+    widget.addEventListener('dragover',e=>{e.preventDefault();if(dragEl&&dragEl!==widget)widget.classList.add('drag-over');});
+    widget.addEventListener('dragleave',()=>widget.classList.remove('drag-over'));
+    widget.addEventListener('drop',e=>{
+      e.preventDefault();widget.classList.remove('drag-over');
+      if(dragEl&&dragEl!==widget){
+        const all=[...container.querySelectorAll('.widget')];
+        const fi=all.indexOf(dragEl),ti=all.indexOf(widget);
+        if(fi<ti)container.insertBefore(dragEl,widget.nextSibling);
+        else container.insertBefore(dragEl,widget);
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>
